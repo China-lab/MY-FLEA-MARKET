@@ -1,0 +1,892 @@
+<style>
+:root { --dark: #002f34; --teal: #23e5db; --bg: #f2f4f5; --white: #ffffff; --red: #ff5636; }
+* { box-sizing: border-box; font-family: sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--dark); }
+header { background: var(--dark); color: var(--white); padding: 12px 5%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 100; }
+.logo { font-size: 22px; font-weight: 900; color: var(--teal); cursor: pointer; }
+.nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.nav-select { background: #004249; color: var(--white); border: 1px solid var(--teal); padding: 6px 10px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 13px; }
+.nav-btn { background: none; border: none; color: var(--white); font-size: 14px; cursor: pointer; font-weight: 600; }
+.btn-user { background: #004249; color: var(--teal); border: 1px solid var(--teal); padding: 7px 12px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 13px; }
+.btn-post { background: var(--white); color: var(--dark); padding: 8px 15px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; }
+.btn-post:disabled { background: #ff5636; color: white; cursor: not-allowed; }
+.ban-banner { display: none; background: #ffebee; border-bottom: 3px solid var(--red); color: #b71c1c; padding: 15px 5%; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; font-weight: 600; }
+.ban-btn { background: #b71c1c; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.categories { background: var(--white); padding: 12px 5%; display: flex; gap: 10px; overflow-x: auto; border-bottom: 1px solid #d8dfe0; }
+.cat-btn { padding: 8px 16px; border: 1px solid var(--dark); border-radius: 20px; background: var(--white); color: var(--dark); cursor: pointer; font-weight: 600; white-space: nowrap; }
+.cat-btn.active { background: var(--dark); color: var(--white); }
+.cat-btn.smesh { border-color: #9c27b0; color: #9c27b0; }
+.cat-btn.smesh.active { background: #9c27b0; color: var(--white); }
+.container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+.search-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.search-input { flex: 1; min-width: 200px; padding: 12px; border: 1px solid #7f9799; border-radius: 4px; font-size: 16px; }
+.sort-select { padding: 12px; border: 1px solid #7f9799; border-radius: 4px; font-size: 16px; background: white; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.card { background: var(--white); border-radius: 6px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.08); display: flex; flex-direction: column; position: relative; }
+.card-img { width: 100%; height: 180px; object-fit: cover; background: #e0e0e0; cursor: pointer; }
+.badge-smesh { position: absolute; top: 10px; left: 10px; background: #9c27b0; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+.card-body { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.card-cat { font-size: 12px; color: #7f9799; margin-bottom: 5px; }
+.card-title { font-size: 18px; font-weight: 600; margin: 0 0 10px 0; cursor: pointer; }
+.card-price { font-size: 20px; font-weight: 800; margin-bottom: 15px; word-break: break-all; }
+.card-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f2f4f5; padding-top: 10px; gap: 5px; }
+.icon-btn { background: #f2f4f5; border: none; border-radius: 4px; padding: 8px 10px; cursor: pointer; font-size: 16px; }
+.icon-btn.liked { background: #ffe5e5; color: red; }
+.btn-buy { flex-grow: 1; background: var(--dark); color: var(--white); border: none; padding: 9px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.btn-buy:disabled { background: #b0bec5; cursor: not-allowed; color: #455a64; }
+.btn-del { background: none; border: none; color: var(--red); font-size: 12px; cursor: pointer; margin-top: 8px; text-align: right; display: block; width: 100%; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 47, 52, 0.75); justify-content: center; align-items: center; z-index: 200; }
+.modal-content { background: var(--white); padding: 20px; border-radius: 8px; width: 92%; max-width: 440px; max-height: 92vh; overflow-y: auto; }
+.form-group { margin-bottom: 10px; }
+.form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #7f9799; border-radius: 4px; font-size: 15px; }
+.modal-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+.list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--dark); color: var(--white); padding: 12px 20px; border-radius: 6px; font-weight: 600; display: none; z-index: 400; }
+.cam-box { width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin: 8px 0; }
+.cam-video { width: 100%; height: 170px; object-fit: cover; transform: scaleX(-1); display: block; }
+.face-thumbs { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+.face-thumbs img { width: 55px; height: 55px; object-fit: cover; border-radius: 6px; border: 2px solid var(--teal); }
+.detail-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 10px; }
+.contact-box { background: #e0f2f1; border-left: 4px solid #00796b; padding: 10px; border-radius: 4px; margin: 10px 0; }
+</style>
+<header>
+    <div class="logo" id="logoBtn">МОЯ БОРОХОЛКА</div>
+    <div class="nav-actions">
+        <select class="nav-select" id="langSelect">
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="uk">🇺🇦 Українська</option>
+            <option value="en_gb">🇬🇧 English (UK)</option>
+            <option value="en_us">🇺🇸 English (US)</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="es">🇪🇸 Español</option>
+        </select>
+        <select class="nav-select" id="currSelect">
+            <option value="UAH">₴ UAH</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="PLN">zł PLN</option>
+            <option value="GBP">£ GBP</option>
+            <option value="CNY">¥ CNY</option>
+            <option value="KRW">₩ KRW</option>
+            <option value="JPY">¥ JPY</option>
+        </select>
+        <button class="nav-btn" id="openFavBtn">❤️ <span id="tFav">Избранное</span> (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" id="openCartBtn">🛒 <span id="tCart">Корзина</span> (<span id="cartCount">0</span>)</button>
+        <button class="nav-btn" id="resetHiddenBtn">👁️ <span id="tReset">Вернуть скрытые</span></button>
+        <button class="btn-user" id="authNavBtn">👤 Войти / Регистрация</button>
+        <button class="btn-post" id="openAddBtn">+ Подать объявление</button>
+    </div>
+</header>
+
+<div class="ban-banner" id="banBanner">
+    <div id="banText"></div>
+    <button class="ban-btn" id="appealBtn">Это был не я (Проверить камеру)</button>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<div class="categories" id="categoryBar">
+    <button class="cat-btn active" data-cat="Все" id="cAll">Все объявления</button>
+    <button class="cat-btn" data-cat="Электроника" id="cElec">📱 Электроника</button>
+    <button class="cat-btn" data-cat="Транспорт" id="cTrans">🚗 Транспорт</button>
+    <button class="cat-btn" data-cat="Вещи" id="cCloth">👕 Вещи</button>
+    <button class="cat-btn" data-cat="Животные" id="cAnim">🐶 Животные</button>
+    <button class="cat-btn smesh" data-cat="Смешхрень" id="cSmesh">🤪 Смешхрень</button>
+</div>
+
+<div class="container">
+    <div class="search-bar">
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск...">
+        <select class="sort-select" id="sortSelect">
+            <option value="new" id="sNew">Сначала новые</option>
+            <option value="cheap" id="sCheap">Сначала дешевые</option>
+            <option value="exp" id="sExp">Сначала дорогие</option>
+        </select>
+    </div>
+    <h2 id="sectionTitle">Свежие объявления</h2>
+    <div class="grid" id="adsGrid"></div>
+</div>
+<div class="modal" id="authModal">
+    <div class="modal-content">
+        <h2 style="margin:0 0 10px 0;">👤 Аккаунт и 3D Face ID</h2>
+        <div id="loggedBox" style="display:none;">
+            <p id="loggedUserText" style="font-size:16px; font-weight:bold; margin:5px 0;"></p>
+            <p id="loggedBalText" style="font-size:15px; font-weight:bold; color:#00796b; margin:5px 0;"></p>
+            <p id="loggedStatusText" style="font-size:14px; margin:5px 0;"></p>
+            <div class="face-thumbs" id="profileFaces"></div>
+            <div class="modal-buttons">
+                <button class="cat-btn" id="closeAuthBtn1">Закрыть</button>
+                <button class="ban-btn" id="logoutBtn">Выйти</button>
+            </div>
+        </div>
+        <div id="loginBox">
+            <div class="form-group"><label>Логин</label><input type="text" id="authLogin" placeholder="Ваш никнейм"></div>
+            <div class="form-group"><label>Пароль</label><input type="password" id="authPass" placeholder="••••••"></div>
+            <div class="modal-buttons" style="justify-content: space-between;">
+                <button class="cat-btn" id="closeAuthBtn2">Отмена</button>
+                <div style="display:flex; gap:8px;">
+                    <button class="cat-btn" id="doLoginBtn">Войти</button>
+                    <button class="btn-buy" id="startFaceRegBtn">Регистрация + Face ID</button>
+                </div>
+            </div>
+        </div>
+        <div id="faceRegBox" style="display:none; text-align:center;">
+            <p id="faceStepText" style="font-weight:bold; color:#00796b; margin:5px 0;">Загрузка 3D-сканера...</p>
+            <div class="cam-box"><video id="regVideo" class="cam-video" autoplay playsinline></video></div>
+            <div class="face-thumbs" id="regThumbs"></div>
+            <div class="modal-buttons" style="justify-content:center;">
+                <button class="cat-btn" id="cancelFaceRegBtn">Отмена</button>
+                <button class="btn-buy" id="snapFaceBtn">📸 Сфоткать лицо</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="faceLockModal" style="z-index: 350; background: rgba(183, 28, 28, 0.92);">
+    <div class="modal-content" style="text-align:center; border: 3px solid #ff5636;">
+        <h2 style="margin:0 0 8px 0;">🚨 ОБНАРУЖЕН ЧУЖОЙ!</h2>
+        <p style="font-size:14px; margin:5px 0;">ИИ зафиксировал постороннего человека перед экраном!</p>
+        <div class="cam-box"><video id="lockVideo" class="cam-video" autoplay playsinline></video></div>
+        <p id="lockMatchInfo" style="font-size:13px; color:#555; margin:5px 0;">Наведите лицо владельца на камеру</p>
+        <div class="modal-buttons" style="justify-content:center;">
+            <button class="cat-btn" id="lockLogoutBtn">Выйти</button>
+            <button class="btn-buy" id="unlockFaceBtn">🔓 Разблокировать</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <h2 id="mAddTitle">Создать объявление</h2>
+        <div class="form-group"><label id="mNameLbl">Название</label><input type="text" id="adTitle"></div>
+        <div class="form-group"><label id="mCatLbl">Категория</label>
+            <select id="adCategory">
+                <option value="Электроника">Электроника</option>
+                <option value="Транспорт">Транспорт</option>
+                <option value="Вещи">Вещи</option>
+                <option value="Животные">Животные</option>
+            </select>
+        </div>
+        <div class="form-group"><label id="mPriceLbl">Цена</label><input type="number" id="adPrice"></div>
+        <div class="form-group"><label id="mDescLbl">Описание</label><textarea id="adDesc" rows="2"></textarea></div>
+        <div class="form-group"><label id="mContLbl">Контакты</label><input type="text" id="adContact"></div>
+        <div class="form-group"><label id="mFileLbl">📷 Фото с устройства</label><input type="file" id="adFile" accept="image/*"></div>
+        <div class="form-group"><label id="mImgLbl">Или ссылка на фото</label><input type="text" id="adImg" placeholder="https://..."></div>
+        <div class="modal-buttons">
+            <button class="cat-btn" id="closeAddBtn">Отмена</button>
+            <button class="btn-buy" id="submitAdBtn">Опубликовать</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="detailModal">
+    <div class="modal-content">
+        <img id="detImg" class="detail-img" alt="Фото">
+        <div id="detCat" style="font-size:12px; color:#7f9799;"></div>
+        <h2 id="detTitle" style="margin:5px 0;"></h2>
+        <div id="detPrice" style="font-size:22px; font-weight:800;"></div>
+        <p id="detDesc" style="white-space:pre-wrap; margin:10px 0;"></p>
+        <div class="contact-box"><b id="detContLbl">📞 Контакты:</b><div id="detContact"></div></div>
+        <div class="modal-buttons">
+            <button class="cat-btn" id="closeDetBtn">Закрыть</button>
+            <button class="btn-buy" id="detBuyBtn">В корзину</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="cartModal">
+    <div class="modal-content">
+        <h2 id="mCartTitle">🛒 Корзина</h2>
+        <div id="cartList"></div>
+        <h3 id="cartTotal">Итого: 0</h3>
+        <div class="modal-buttons">
+            <button class="cat-btn" id="closeCartBtn">Закрыть</button>
+            <button class="btn-buy" id="checkoutBtn">Купить</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="favModal">
+    <div class="modal-content">
+        <h2 id="mFavTitle">❤️ Избранное</h2>
+        <div id="favList"></div>
+        <div class="modal-buttons">
+            <button class="cat-btn" id="closeFavBtn">Закрыть</button>
+        </div>
+    </div>
+</div>
+<div class="modal" id="orderModal">
+    <div class="modal-content">
+        <h2 style="margin:0 0 12px 0;">📦 Доставка и оплата картой</h2>
+        <div class="form-group">
+            <label>Страна получателя</label>
+            <select id="ordCountry">
+                <option value="UA">🇺🇦 Украина</option>
+                <option value="PL">🇵🇱 Польша</option>
+                <option value="DE">🇩🇪 Германия</option>
+                <option value="US">🇺🇸 США</option>
+                <option value="RU">🇷🇺 Россия</option>
+            </select>
+        </div>
+        <div id="ruBlockAlert" style="display:none; background:#ffebee; color:#b71c1c; padding:10px; border-radius:6px; font-weight:bold; margin-bottom:10px; border:1px solid #ef5350;">
+            🚫 Доставка в Россию не осуществляется! Отправка только из Украины по Украине и миру.
+        </div>
+        <div id="deliveryFields">
+            <div class="form-group">
+                <label>Служба доставки</label>
+                <select id="ordPost">
+                    <option value="Нова Пошта">🚚 Нова Пошта (Отделение / Почтомат)</option>
+                    <option value="Укрпошта">📮 Укрпошта (Стандарт / Экспресс)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Город и № отделения / адрес</label>
+                <input type="text" id="ordCity" placeholder="Например: Кривой Рог, Отделение №15">
+            </div>
+            <div class="form-group">
+                <label>Способ получения</label>
+                <select id="ordType">
+                    <option value="В отделение / почтомат">В отделение / почтомат</option>
+                    <option value="Курьером до двери">Курьером до двери</option>
+                </select>
+            </div>
+            <hr style="border:0; border-top:1px solid #eee; margin:12px 0;">
+            <div style="font-size:13px; color:#00796b; font-weight:bold; margin-bottom:8px;">
+                💳 Оплата картой (Ваш баланс: <span id="userBalText">0</span>)
+            </div>
+            <div class="form-group">
+                <label>Номер карты (16 цифр)</label>
+                <input type="text" id="cardNum" maxlength="19" placeholder="4149 0000 0000 0000">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div class="form-group" style="flex:1;">
+                    <label>Срок (ММ/ГГ)</label>
+                    <input type="text" id="cardExp" maxlength="5" placeholder="12/28">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>CVV (3 цифры)</label>
+                    <input type="password" id="cardCvv" maxlength="3" placeholder="123">
+                </div>
+            </div>
+        </div>
+        <h3 id="ordTotalSum" style="margin:10px 0;">К оплате: 0</h3>
+        <div class="modal-buttons">
+            <button class="cat-btn" id="closeOrderBtn">Отмена</button>
+            <button class="btn-buy" id="payOrderBtn">💸 Оплатить и заказать</button>
+        </div>
+    </div>
+</div>
+<video id="bgVideo" autoplay playsinline style="display:none;"></video>
+<script type="module">
+const CDN = "https://cdn.jsdelivr." + "net/npm/@mediapipe/tasks-vision@0.10.14";
+const MDL = "https://storage.googleapis." + "com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const BIN_URL = "https://api." + "jsonbin.io/v3/b/6b30ce1c20bef432c74789b6";
+const BIN_KEY = "$2a$10$tUyj57QrZEo49NQz2975SO3k9rLsfbnzYx/sbEyGezNu8QH2X0hpi";
+const NO_PHOTO = "https://placehold." + "co/400x200?text=Photo";
+const LIMIT_UAH = 100000000;
+
+const { FaceLandmarker, FilesetResolver } = await import(CDN + "/vision_bundle.mjs");
+let landmarker = null;
+
+async function initAI() {
+    if (landmarker) return landmarker;
+    const vision = await FilesetResolver.forVisionTasks(CDN + "/wasm");
+    landmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: MDL, delegate: "GPU" },
+        runningMode: "IMAGE",
+        numFaces: 1
+    });
+    return landmarker;
+}
+
+async function scanRealFace(videoEl) {
+    if (!videoEl || videoEl.readyState < 2) return null;
+    try {
+        const ai = await initAI();
+        const res = ai.detect(videoEl);
+        if (!res.faceLandmarks || res.faceLandmarks.length === 0) return null;
+
+        const pts = res.faceLandmarks.at(0);
+        let minX = 1, minY = 1, maxX = 0, maxY = 0;
+        pts.forEach(p => {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+        });
+
+        const w = maxX - minX;
+        const h = maxY - minY;
+        const idx = new Array(1, 4, 33, 61, 133, 152, 199, 263, 291, 362, 10, 234, 454, 93, 323, 58, 288, 172, 397, 136, 365, 148, 377, 150, 379, 176, 400, 70, 63, 105, 66, 107, 336, 296, 334, 293, 300, 168, 6, 197, 195, 5, 48, 115, 220, 45, 275, 440, 344, 278);
+        const desc = new Array();
+        idx.forEach(i => {
+            const p = pts.at(i);
+            desc.push(Number(((p.x - minX) / w).toFixed(4)));
+            desc.push(Number(((p.y - minY) / h).toFixed(4)));
+            desc.push(Number((p.z / w).toFixed(4)));
+        });
+
+        const vw = videoEl.videoWidth || 320;
+        const vh = videoEl.videoHeight || 240;
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 64;
+        c.getContext('2d').drawImage(videoEl, minX * vw, minY * vh, w * vw, h * vh, 0, 0, 64, 64);
+
+        return { thumb: c.toDataURL('image/jpeg', 0.65), desc: desc };
+    } catch (e) {
+        return null;
+    }
+}
+
+function isSamePerson(curDesc, savedFaces) {
+    if (!curDesc || !savedFaces || savedFaces.length === 0) return { match: true };
+    let minErr = 999;
+    savedFaces.forEach(f => {
+        if (f.desc && f.desc.length === curDesc.length) {
+            let sum = 0;
+            for (let i = 0; i < curDesc.length; i++) {
+                const d = curDesc.at(i) - f.desc.at(i);
+                sum += d * d;
+            }
+            const err = Math.sqrt(sum / curDesc.length);
+            if (err < minErr) minErr = err;
+        }
+    });
+    if (minErr === 999) return { match: true };
+    return { match: minErr < 0.095 };
+}
+const BAN_WORDS = new Array(
+    "в мешке", "в клетке", "на цепь", "живодер", "усыпить", "шкура", "на мясо", "бить собак", "бить кошек",
+    "негр", "раб", "раба", "продам человека", "продам друга", "продам брата", "продам сестру", "чурк", "хач", "нигг", "хохл", "москал",
+    "нарко", "закладк", "оружие", "автомат", "гранат", "пистолет", "бомб",
+    "in a bag", "in a cage", "slave", "nigg", "weapon", "gun", "bomb", "drug"
+);
+
+const STOP_RU = new Array("россия", "рф", "москва", "санкт-петербург", "спб", "питер", "russia", "moscow");
+
+function checkByBot(text) {
+    const clean = text.toLowerCase().replace(/[^a-zа-яёіїєґ0-9\s]/gi, '');
+    return BAN_WORDS.some(word => clean.includes(word));
+}
+
+const RATES = {
+    UAH: { rate: 1, sym: 'грн' }, USD: { rate: 41.5, sym: '$' }, EUR: { rate: 45.0, sym: '€' },
+    PLN: { rate: 10.4, sym: 'zł' }, GBP: { rate: 53.0, sym: '£' }, CNY: { rate: 5.7, sym: '¥' },
+    KRW: { rate: 0.03, sym: '₩' }, JPY: { rate: 0.27, sym: '¥' }
+};
+
+const TR = {
+    ru: { logo: "МОЯ БОРОХОЛКА", fav: "Избранное", cart: "Корзина", reset: "Вернуть скрытые", post: "+ Подать объявление", all: "Все объявления", elec: "📱 Электроника", trans: "🚗 Транспорт", cloth: "👕 Вещи", anim: "🐶 Животные", smesh: "🤪 Смешхрень", fresh: "Свежие объявления", sec: "Раздел", empty: "Ничего не найдено", buy: "В корзину", noSell: "Не продается", del: "Удалить", noDel: "Нельзя удалить", mAdd: "Создать объявление", name: "Название", cat: "Категория", price: "Цена", desc: "Описание", cont: "Контакты", file: "📷 Фото с устройства", img: "Или ссылка", cancel: "Отмена", pub: "Опубликовать", close: "Закрыть", checkout: "Купить", total: "Итого", rm: "Убрать", emptyCart: "Корзина пуста", emptyFav: "Нет понравившихся", added: "Добавлено!", ordered: "Заказ оформлен!", unhid: "Возвращено!", sPh: "🔍 Поиск...", sNew: "Сначала новые", sCheap: "Дешевле", sExp: "Дороже", banTitle: "🚫 Бан от бота на 1 час! Осталось: ", appeal: "Это был не я (Проверка лица)", loginBtn: "👤 Войти / Регистрация", needLogin: "⚠️ Сначала войдите!", seller: "Продавец", noDesc: "Без описания.", noCont: "Не указаны." },
+    uk: { logo: "МОЯ БАРАХОЛКА", fav: "Обране", cart: "Кошик", reset: "Повернути приховані", post: "+ Подати оголошення", all: "Всі оголошення", elec: "📱 Електроніка", trans: "🚗 Транспорт", cloth: "👕 Речі", anim: "🐶 Тварини", smesh: "🤪 Смішхрінь", fresh: "Свіжі оголошення", sec: "Розділ", empty: "Нічого не знайдено", buy: "У кошик", noSell: "Не продається", del: "Видалити", noDel: "Не можна видалити", mAdd: "Створити оголошення", name: "Назва", cat: "Категорія", price: "Ціна", desc: "Опис", cont: "Контакти", file: "📷 Фото з пристрою", img: "Або посилання", cancel: "Скасувати", pub: "Опублікувати", close: "Закрити", checkout: "Купити", total: "Разом", rm: "Прибрати", emptyCart: "Кошик порожній", emptyFav: "Немає вподобаних", added: "Додано!", ordered: "Оформлено!", unhid: "Повернуто!", sPh: "🔍 Пошук...", sNew: "Спочатку нові", sCheap: "Дешевші", sExp: "Дорожчі", banTitle: "🚫 Бан від бота на 1 годину! Залишилось: ", appeal: "Це був не я (Перевірка обличчя)", loginBtn: "👤 Увійти / Реєстрація", needLogin: "⚠️ Спочатку увійдіть!", seller: "Продавець", noDesc: "Без опису.", noCont: "Не вказані." },
+    en_gb: { logo: "MY FLEA MARKET", fav: "Favourites", cart: "Basket", reset: "Unhide all", post: "+ Post Advert", all: "All", elec: "📱 Electronics", trans: "🚗 Motors", cloth: "👕 Clothes", anim: "🐶 Pets", smesh: "🤪 FunnyJunk", fresh: "Latest Adverts", sec: "Category", empty: "Nothing found", buy: "To basket", noSell: "Not for sale", del: "Delete", noDel: "Cannot delete", mAdd: "Create Advert", name: "Title", cat: "Category", price: "Price", desc: "Description", cont: "Contacts", file: "📷 Upload photo", img: "Or URL", cancel: "Cancel", pub: "Publish", close: "Close", checkout: "Checkout", total: "Total", rm: "Remove", emptyCart: "Empty", emptyFav: "Empty", added: "Added!", ordered: "Ordered!", unhid: "Restored!", sPh: "🔍 Search...", sNew: "Newest", sCheap: "Cheapest", sExp: "Expensive", banTitle: "🚫 Bot ban 1h! Left: ", appeal: "Wasn't me (Face check)", loginBtn: "👤 Sign In / Register", needLogin: "⚠️ Sign in first!", seller: "Seller", noDesc: "No description.", noCont: "No contacts." },
+    en_us: { logo: "MY YARD SALE", fav: "Favorites", cart: "Cart", reset: "Show hidden", post: "+ Post Listing", all: "All", elec: "📱 Electronics", trans: "🚗 Vehicles", cloth: "👕 Apparel", anim: "🐶 Pets", smesh: "🤪 CrazyJunk", fresh: "Fresh Listings", sec: "Section", empty: "Nothing found", buy: "Add to cart", noSell: "Not for sale", del: "Delete", noDel: "Cannot delete", mAdd: "Create Listing", name: "Title", cat: "Category", price: "Price", desc: "Description", cont: "Contacts", file: "📷 Upload photo", img: "Or URL", cancel: "Cancel", pub: "Post", close: "Close", checkout: "Buy", total: "Total", rm: "Remove", emptyCart: "Empty", emptyFav: "Empty", added: "Added!", ordered: "Ordered!", unhid: "Restored!", sPh: "🔍 Search...", sNew: "Newest", sCheap: "Cheapest", sExp: "Expensive", banTitle: "🚫 Bot ban 1h! Left: ", appeal: "Wasn't me (Face check)", loginBtn: "👤 Log In / Sign Up", needLogin: "⚠️ Log in first!", seller: "Seller", noDesc: "No description.", noCont: "No contacts." },
+    zh: { logo: "我的跳蚤市场", fav: "收藏", cart: "购物车", reset: "恢复隐藏", post: "+ 发布", all: "全部", elec: "📱 数码", trans: "🚗 交通", cloth: "👕 服饰", anim: "🐶 宠物", smesh: "🤪 搞笑奇葩", fresh: "最新发布", sec: "分类", empty: "未找到", buy: "加入购物车", noSell: "非卖品", del: "删除", noDel: "无法删除", mAdd: "发布商品", name: "名称", cat: "分类", price: "价格", desc: "描述", cont: "联系方式", file: "📷 上传照片", img: "或链接", cancel: "取消", pub: "发布", close: "关闭", checkout: "结算", total: "总计", rm: "移除", emptyCart: "空", emptyFav: "空", added: "已添加!", ordered: "已下单!", unhid: "已恢复!", sPh: "🔍 搜索...", sNew: "最新", sCheap: "低价", sExp: "高价", banTitle: "🚫 封禁1小时! 剩余: ", appeal: "不是我 (人脸验证)", loginBtn: "👤 登录 / 注册", needLogin: "⚠️ 请先登录!", seller: "卖家", noDesc: "无描述", noCont: "无联系方式" },
+    ko: { logo: "나의 벼룩시장", fav: "찜", cart: "장바구니", reset: "숨김 해제", post: "+ 등록", all: "전체", elec: "📱 전자", trans: "🚗 차량", cloth: "👕 의류", anim: "🐶 동물", smesh: "🤪 웃긴잡동사니", fresh: "최신 상품", sec: "카테고리", empty: "없음", buy: "담기", noSell: "판매 불가", del: "삭제", noDel: "삭제 불가", mAdd: "상품 등록", name: "상품명", cat: "카테고리", price: "가격", desc: "설명", cont: "연락처", file: "📷 사진 업로드", img: "또는 링크", cancel: "취소", pub: "등록", close: "닫기", checkout: "구매", total: "합계", rm: "삭제", emptyCart: "비어 있음", emptyFav: "비어 있음", added: "담겼습니다!", ordered: "완료!", unhid: "복구됨!", sPh: "🔍 검색...", sNew: "최신순", sCheap: "낮은가격", sExp: "높은가격", banTitle: "🚫 1시간 정지! 남은 시간: ", appeal: "제가 아닙니다 (얼굴 확인)", loginBtn: "👤 로그인 / 가입", needLogin: "⚠️ 로그인하세요!", seller: "판매자", noDesc: "설명 없음", noCont: "연락처 없음" },
+    ja: { logo: "マイ・フリマ", fav: "お気に入り", cart: "カート", reset: "非表示解除", post: "+ 出品", all: "すべて", elec: "📱 家電", trans: "🚗 乗り物", cloth: "👕 服", anim: "🐶 ペット", smesh: "🤪 おもしろ雑貨", fresh: "新着", sec: "カテゴリー", empty: "なし", buy: "カートへ", noSell: "非売品", del: "削除", noDel: "削除不可", mAdd: "新規出品", name: "商品名", cat: "カテゴリー", price: "価格", desc: "説明", cont: "連絡先", file: "📷 写真アップロード", img: "またはURL", cancel: "キャンセル", pub: "出品", close: "閉じる", checkout: "購入", total: "合計", rm: "削除", emptyCart: "空", emptyFav: "空", added: "追加!", ordered: "完了!", unhid: "解除!", sPh: "🔍 検索...", sNew: "新着順", sCheap: "安い順", sExp: "高い順", banTitle: "🚫 1時間停止! 残り: ", appeal: "自分ではない (顔認証)", loginBtn: "👤 ログイン / 登録", needLogin: "⚠️ ログインしてください!", seller: "出品者", noDesc: "説明なし", noCont: "連絡先なし" },
+    es: { logo: "MI MERCADILLO", fav: "Favoritos", cart: "Carrito", reset: "Mostrar ocultos", post: "+ Publicar", all: "Todos", elec: "📱 Electrónica", trans: "🚗 Motor", cloth: "👕 Ropa", anim: "🐶 Mascotas", smesh: "🤪 CosasLocas", fresh: "Recientes", sec: "Sección", empty: "Nada", buy: "Al carrito", noSell: "No se vende", del: "Eliminar", noDel: "No se borra", mAdd: "Crear", name: "Título", cat: "Categoría", price: "Precio", desc: "Descripción", cont: "Contacto", file: "📷 Subir foto", img: "O enlace", cancel: "Cancelar", pub: "Publicar", close: "Cerrar", checkout: "Comprar", total: "Total", rm: "Quitar", emptyCart: "Vacío", emptyFav: "Vacío", added: "¡Añadido!", ordered: "¡Hecho!", unhid: "¡Listo!", sPh: "🔍 Buscar...", sNew: "Recientes", sCheap: "Baratos", sExp: "Caros", banTitle: "🚫 Bloqueo 1h! Queda: ", appeal: "No fui yo (Verificar cara)", loginBtn: "👤 Entrar / Registro", needLogin: "⚠️ ¡Inicia sesión!", seller: "Vendedor", noDesc: "Sin descripción", noCont: "Sin contacto" }
+};
+
+let camStream = null;
+let regFaces = new Array();
+const STEP_NAMES = new Array("Шаг 1/3: Смотрите ПРЯМО в камеру", "Шаг 2/3: Поверните голову ВЛЕВО", "Шаг 3/3: Поверните голову ВПРАВО");
+
+async function ensureCamera(videoEl) {
+    try {
+        if (!camStream) {
+            camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: "user" } });
+            document.getElementById('bgVideo').srcObject = camStream;
+        }
+        if (videoEl && videoEl.srcObject !== camStream) videoEl.srcObject = camStream;
+        return true;
+    } catch (e) {
+        showToast("⚠️ Разрешите доступ к камере!");
+        return false;
+    }
+}
+
+setInterval(async () => {
+    const u = getUserObj();
+    if (!u || !u.faces || u.faces.length === 0) return;
+    if (document.getElementById('faceLockModal').style.display === 'flex') return;
+
+    const bgVid = document.getElementById('bgVideo');
+    if (!camStream) await ensureCamera(bgVid);
+    const scan = await scanRealFace(bgVid);
+    if (!scan) return;
+
+    const res = isSamePerson(scan.desc, u.faces);
+    if (!res.match) {
+        u.lockedByStranger = true;
+        saveCloud();
+        openFaceLock();
+    }
+}, 25000);
+
+function openFaceLock() {
+    ensureCamera(document.getElementById('lockVideo'));
+    document.getElementById('lockMatchInfo').innerText = "Наведите лицо владельца на камеру и нажмите кнопку";
+    document.getElementById('faceLockModal').style.display = 'flex';
+}
+let ads = new Array();
+let users = {};
+let curUser = localStorage.getItem('b_cur_user') || null;
+let curCat = 'Все';
+let curLang = localStorage.getItem('b_lang') || 'ru';
+let curCurr = localStorage.getItem('b_curr') || 'UAH';
+let uploadedImgData = "";
+let pendingOrderSumUAH = 0;
+
+document.getElementById('adFile').onchange = function(e) {
+    const file = e.target.files.item(0); if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const scale = img.width > 450 ? 450 / img.width : 1;
+            canvas.width = img.width * scale; canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            uploadedImgData = canvas.toDataURL('image/jpeg', 0.6);
+            showToast("📸 Фото прикреплено!");
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+};
+
+async function loadCloud() {
+    try {
+        const res = await fetch(BIN_URL + "/latest", { headers: { "X-Master-Key": BIN_KEY } });
+        const data = await res.json();
+        if (data && data.record) {
+            ads = data.record.ads || new Array();
+            users = data.record.users || {};
+            const u = getUserObj();
+            if (u && u.lockedByStranger) openFaceLock();
+            if (u && u.faces && u.faces.length > 0) ensureCamera(document.getElementById('bgVideo'));
+            updateCounters(); render();
+        }
+    } catch (e) {}
+}
+
+async function saveCloud() {
+    localStorage.setItem('b_lang', curLang); localStorage.setItem('b_curr', curCurr);
+    if (curUser) localStorage.setItem('b_cur_user', curUser); else localStorage.removeItem('b_cur_user');
+    updateCounters();
+    try {
+        await fetch(BIN_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", "X-Master-Key": BIN_KEY },
+            body: JSON.stringify({ ads: ads, users: users })
+        });
+    } catch (e) {}
+}
+
+function getUserObj() {
+    if (!curUser || !users[curUser]) return null;
+    if (!users[curUser].cart) users[curUser].cart = new Array();
+    if (!users[curUser].favs) users[curUser].favs = new Array();
+    if (!users[curUser].hidden) users[curUser].hidden = new Array();
+    if (typeof users[curUser].balanceUAH !== 'number') users[curUser].balanceUAH = 100000;
+    return users[curUser];
+}
+
+function updateCounters() {
+    const u = getUserObj();
+    document.getElementById('cartCount').innerText = u ? u.cart.length : 0;
+    document.getElementById('favCount').innerText = u ? u.favs.length : 0;
+}
+
+function showToast(msg) {
+    const box = document.getElementById('toastBox');
+    box.innerText = msg; box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 3500);
+}
+
+function updateBanUI() {
+    const now = Date.now();
+    const banner = document.getElementById('banBanner');
+    const addBtn = document.getElementById('openAddBtn');
+    const authBtn = document.getElementById('authNavBtn');
+    const t = TR[curLang]; const u = getUserObj();
+
+    if (u) {
+        authBtn.innerText = '👤 ' + curUser + ' (' + fmt(u.balanceUAH) + ')';
+        if (u.banUntil > now) {
+            const diff = Math.ceil((u.banUntil - now) / 1000);
+            const timeStr = Math.floor(diff / 60) + ':' + (diff % 60 < 10 ? '0' : '') + (diff % 60);
+            banner.style.display = 'flex';
+            document.getElementById('banText').innerText = 'Пользователь ' + curUser + ': ' + t.banTitle + timeStr;
+            document.getElementById('appealBtn').innerText = t.appeal;
+            addBtn.disabled = true; addBtn.innerText = '🚫 Бан (' + timeStr + ')';
+            return;
+        }
+    } else authBtn.innerText = t.loginBtn;
+    banner.style.display = 'none'; addBtn.disabled = false; addBtn.innerText = t.post;
+}
+setInterval(updateBanUI, 1000);
+setInterval(loadCloud, 12000);
+
+function fmt(uah) {
+    const c = RATES[curCurr]; const val = uah / c.rate;
+    const f = val >= 100 ? Math.round(val).toLocaleString('ru-RU') : val.toFixed(2);
+    return (curCurr === 'UAH') ? f + ' ' + c.sym : c.sym + ' ' + f;
+}
+
+function applyLang() {
+    const t = TR[curLang];
+    document.getElementById('logoBtn').innerText = t.logo;
+    document.getElementById('tFav').innerText = t.fav;
+    document.getElementById('tCart').innerText = t.cart;
+    document.getElementById('tReset').innerText = t.reset;
+    document.getElementById('cAll').innerText = t.all;
+    document.getElementById('cElec').innerText = t.elec;
+    document.getElementById('cTrans').innerText = t.trans;
+    document.getElementById('cCloth').innerText = t.cloth;
+    document.getElementById('cAnim').innerText = t.anim;
+    document.getElementById('cSmesh').innerText = t.smesh + ' (> ' + fmt(LIMIT_UAH) + ')';
+    document.getElementById('sectionTitle').innerText = curCat === 'Все' ? t.fresh : t.sec + ': ' + curCat;
+    document.getElementById('searchInput').placeholder = t.sPh;
+    document.getElementById('sNew').innerText = t.sNew;
+    document.getElementById('sCheap').innerText = t.sCheap;
+    document.getElementById('sExp').innerText = t.sExp;
+    updateBanUI();
+}
+
+function openDetail(ad) {
+    const t = TR[curLang]; const smesh = Number(ad.priceUAH) > LIMIT_UAH;
+    document.getElementById('detImg').src = ad.img || NO_PHOTO;
+    document.getElementById('detCat').innerText = ad.category + ' • ' + t.seller + ': ' + (ad.author || 'Аноним');
+    document.getElementById('detTitle').innerText = ad.title;
+    document.getElementById('detPrice').innerText = fmt(ad.priceUAH);
+    document.getElementById('detDesc').innerText = ad.desc || t.noDesc;
+    document.getElementById('detContact').innerText = ad.contact || t.noCont;
+    const buyBtn = document.getElementById('detBuyBtn');
+    buyBtn.disabled = smesh; buyBtn.innerText = smesh ? t.noSell : t.buy;
+    buyBtn.onclick = () => {
+        const u = getUserObj(); if (!u) return showToast(t.needLogin);
+        u.cart.push(ad.id); updateCounters(); showToast(t.added); saveCloud();
+        document.getElementById('detailModal').style.display = 'none';
+    };
+    document.getElementById('detailModal').style.display = 'flex';
+}
+document.getElementById('closeDetBtn').onclick = () => document.getElementById('detailModal').style.display = 'none';
+
+function render() {
+    applyLang(); const t = TR[curLang]; const u = getUserObj();
+    const grid = document.getElementById('adsGrid'); grid.innerHTML = '';
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const sortBy = document.getElementById('sortSelect').value;
+
+    let list = ads.filter(a => {
+        if (u && u.hidden.includes(a.id)) return false;
+        if (q && !a.title.toLowerCase().includes(q)) return false;
+        const smesh = Number(a.priceUAH) > LIMIT_UAH;
+        if (curCat === 'Все') return true;
+        if (curCat === 'Смешхрень') return smesh;
+        return a.category === curCat;
+    });
+
+    if (sortBy === 'cheap') list.sort((a, b) => Number(a.priceUAH) - Number(b.priceUAH));
+    if (sortBy === 'exp') list.sort((a, b) => Number(b.priceUAH) - Number(a.priceUAH));
+    if (list.length === 0) { grid.innerHTML = '<p>' + t.empty + '</p>'; return; }
+
+    list.forEach(ad => {
+        const smesh = Number(ad.priceUAH) > LIMIT_UAH; const liked = u && u.favs.includes(ad.id);
+        const card = document.createElement('div'); card.className = 'card';
+        if (smesh) { const b = document.createElement('div'); b.className = 'badge-smesh'; b.innerText = t.smesh; card.appendChild(b); }
+        const img = document.createElement('img'); img.className = 'card-img'; img.src = ad.img || NO_PHOTO;
+        img.onerror = function() { this.src = NO_PHOTO; }; img.onclick = () => openDetail(ad); card.appendChild(img);
+
+        const body = document.createElement('div'); body.className = 'card-body';
+        const top = document.createElement('div');
+        top.innerHTML = '<div class="card-cat">' + ad.category + ' • ' + t.seller + ': ' + (ad.author || 'Аноним') + '</div>';
+        const tDiv = document.createElement('div'); tDiv.className = 'card-title'; tDiv.innerText = ad.title; tDiv.onclick = () => openDetail(ad);
+        const pDiv = document.createElement('div'); pDiv.className = 'card-price'; pDiv.innerText = fmt(ad.priceUAH);
+        top.append(tDiv, pDiv); body.appendChild(top);
+
+        const bot = document.createElement('div'); const acts = document.createElement('div'); acts.className = 'card-actions';
+        const fBtn = document.createElement('button'); fBtn.className = 'icon-btn' + (liked ? ' liked' : ''); fBtn.innerText = '❤️';
+        fBtn.onclick = () => { if (!u) return showToast(t.needLogin); u.favs = liked ? u.favs.filter(i => i !== ad.id) : u.favs.concat(ad.id); render(); saveCloud(); };
+        const dBtn = document.createElement('button'); dBtn.className = 'icon-btn'; dBtn.innerText = '👎';
+        dBtn.onclick = () => { if (!u) return showToast(t.needLogin); u.hidden.push(ad.id); render(); saveCloud(); };
+        const bBtn = document.createElement('button'); bBtn.className = 'btn-buy'; bBtn.disabled = smesh; bBtn.innerText = smesh ? t.noSell : t.buy;
+        if (!smesh) bBtn.onclick = () => { if (!u) return showToast(t.needLogin); u.cart.push(ad.id); updateCounters(); showToast(t.added); saveCloud(); };
+        acts.append(fBtn, dBtn, bBtn); bot.appendChild(acts);
+
+        if (!smesh && u && ad.author === curUser) {
+            const del = document.createElement('button'); del.className = 'btn-del'; del.innerText = t.del;
+            del.onclick = () => { ads = ads.filter(i => i.id !== ad.id); render(); saveCloud(); }; bot.appendChild(del);
+        }
+        body.appendChild(bot); card.appendChild(body); grid.appendChild(card);
+    });
+}
+
+document.getElementById('startFaceRegBtn').onclick = async () => {
+const l = document.getElementById('authLogin').value.trim();
+const p = document.getElementById('authPass').value.trim();
+if (!l || !p) return showToast('Введите логин и пароль!');
+if (users[l]) return showToast('Этот логин уже занят!');
+document.getElementById('loginBox').style.display = 'none';
+document.getElementById('faceRegBox').style.display = 'block';
+document.getElementById('faceStepText').innerText = "⏳ Загрузка 3D-сканера Google...";
+const camOk = await ensureCamera(document.getElementById('regVideo'));
+if (!camOk) return;
+await initAI();
+regFaces = new Array();
+document.getElementById('regThumbs').innerHTML = '';
+document.getElementById('faceStepText').innerText = STEP_NAMES.at(0);
+};
+document.getElementById('snapFaceBtn').onclick = async () => {
+const btn = document.getElementById('snapFaceBtn');
+btn.disabled = true; btn.innerText = "⏳ Сканирую 3D-сетку...";
+const face = await scanRealFace(document.getElementById('regVideo'));
+btn.disabled = false; btn.innerText = "📸 Сфоткать лицо";
+if (!face) {
+showToast("❌ Лицо не найдено в кадре! Посмотрите в камеру.");
+return;
+}
+regFaces.push(face);
+const th = document.createElement('img'); th.src = face.thumb;
+document.getElementById('regThumbs').appendChild(th);
+if (regFaces.length < 3) {
+document.getElementById('faceStepText').innerText = STEP_NAMES.at(regFaces.length);
+} else {
+const l = document.getElementById('authLogin').value.trim();
+const p = document.getElementById('authPass').value.trim();
+users[l] = { pass: p, banUntil: 0, balanceUAH: 100000, faces: regFaces, cart: new Array(), favs: new Array(), hidden: new Array() };
+curUser = l;
+document.getElementById('authModal').style.display = 'none';
+document.getElementById('faceRegBox').style.display = 'none';
+document.getElementById('loginBox').style.display = 'block';
+render(); saveCloud();
+showToast('✅ 3D Face ID настроен! Баланс: 100 000 грн');
+}
+};
+document.getElementById('cancelFaceRegBtn').onclick = () => {
+document.getElementById('faceRegBox').style.display = 'none';
+document.getElementById('loginBox').style.display = 'block';
+};
+document.getElementById('unlockFaceBtn').onclick = async () => {
+const u = getUserObj(); if (!u) return;
+const scan = await scanRealFace(document.getElementById('lockVideo'));
+if (!scan) return showToast("❌ Лицо не обнаружено в кадре!");
+const res = isSamePerson(scan.desc, u.faces);
+if (res.match) {
+u.lockedByStranger = false; saveCloud();
+document.getElementById('faceLockModal').style.display = 'none';
+showToast("🔓 Лицо владельца подтверждено!");
+} else {
+document.getElementById('lockMatchInfo').innerText = "❌ Это не владелец аккаунта!";
+}
+};
+document.getElementById('lockLogoutBtn').onclick = () => {
+curUser = null; saveCloud(); render();
+document.getElementById('faceLockModal').style.display = 'none';
+};
+document.getElementById('appealBtn').onclick = async () => {
+const u = getUserObj(); if (!u) return;
+if (u.wasOwnerAtCrime) {
+showToast("🤖 ОТКАЗ! 3D-сканер зафиксировал ВАШЕ лицо при нарушении.");
+return;
+}
+await ensureCamera(document.getElementById('bgVideo'));
+const scan = await scanRealFace(document.getElementById('bgVideo'));
+if (!scan) return showToast("❌ Подойдите к камере для проверки лица!");
+const res = isSamePerson(scan.desc, u.faces);
+if (res.match) {
+u.banUntil = 0; saveCloud(); updateBanUI();
+showToast("✅ Алиби подтверждено! Бан снят.");
+} else {
+showToast("❌ Камера не узнала владельца!");
+}
+};
+document.getElementById('submitAdBtn').onclick = async () => {
+const u = getUserObj(); if (!u) return;
+const title = document.getElementById('adTitle').value.trim();
+const category = document.getElementById('adCategory').value;
+const rawPrice = Number(document.getElementById('adPrice').value);
+const desc = document.getElementById('adDesc').value.trim();
+const contact = document.getElementById('adContact').value.trim();
+const finalImg = uploadedImgData || document.getElementById('adImg').value.trim();
+if (!title || isNaN(rawPrice) || rawPrice < 0) return;
+let ownerWasHere = true;
+if (u.faces && u.faces.length > 0 && camStream) {
+const scan = await scanRealFace(document.getElementById('bgVideo'));
+if (scan) ownerWasHere = isSamePerson(scan.desc, u.faces).match;
+}
+document.getElementById('addModal').style.display = 'none';
+document.getElementById('adTitle').value = ''; document.getElementById('adPrice').value = '';
+document.getElementById('adDesc').value = ''; document.getElementById('adContact').value = '';
+document.getElementById('adImg').value = ''; uploadedImgData = "";
+if (checkByBot(title + " " + desc)) {
+u.banUntil = Date.now() + 3600000;
+u.wasOwnerAtCrime = ownerWasHere;
+updateBanUI(); saveCloud();
+return;
+}
+ads.unshift({ id: Date.now(), title, category, priceUAH: rawPrice * RATES[curCurr].rate, desc, contact, img: finalImg, author: curUser });
+render(); saveCloud();
+};
+document.getElementById('authNavBtn').onclick = () => {
+const u = getUserObj();
+document.getElementById('loggedBox').style.display = u ? 'block' : 'none';
+document.getElementById('loginBox').style.display = u ? 'none' : 'block';
+document.getElementById('faceRegBox').style.display = 'none';
+if (u) {
+document.getElementById('loggedUserText').innerText = 'Профиль: ' + curUser;
+document.getElementById('loggedBalText').innerText = '💰 Баланс: ' + fmt(u.balanceUAH);
+document.getElementById('loggedStatusText').innerText = u.banUntil > Date.now() ? 'Статус: Заблокирован ботом 🚫' : '3D Face ID активен 🧠';
+const pf = document.getElementById('profileFaces'); pf.innerHTML = '';
+if (u.faces) u.faces.forEach(f => { const im = document.createElement('img'); im.src = f.thumb; pf.appendChild(im); });
+}
+document.getElementById('authModal').style.display = 'flex';
+};
+document.getElementById('closeAuthBtn1').onclick = () => document.getElementById('authModal').style.display = 'none';
+document.getElementById('closeAuthBtn2').onclick = () => document.getElementById('authModal').style.display = 'none';
+document.getElementById('doLoginBtn').onclick = () => {
+const l = document.getElementById('authLogin').value.trim();
+const p = document.getElementById('authPass').value.trim();
+if (!users[l] || users[l].pass !== p) return showToast('❌ Неверный логин или пароль!');
+curUser = l; render(); saveCloud();
+document.getElementById('authModal').style.display = 'none';
+if (users[l].lockedByStranger) openFaceLock();
+else if (users[l].faces && users[l].faces.length > 0) ensureCamera(document.getElementById('bgVideo'));
+};
+document.getElementById('logoutBtn').onclick = () => { curUser = null; render(); saveCloud(); document.getElementById('authModal').style.display = 'none'; };
+document.getElementById('langSelect').value = curLang; document.getElementById('currSelect').value = curCurr;
+document.getElementById('langSelect').onchange = (e) => { curLang = e.target.value; render(); saveCloud(); };
+document.getElementById('currSelect').onchange = (e) => { curCurr = e.target.value; render(); saveCloud(); };
+document.getElementById('searchInput').oninput = () => render();
+document.getElementById('sortSelect').onchange = () => render();
+document.getElementById('openAddBtn').onclick = () => {
+const u = getUserObj(); if (!u) return showToast(TR[curLang].needLogin);
+if (u.banUntil > Date.now()) return;
+document.getElementById('addModal').style.display = 'flex';
+};
+document.getElementById('closeAddBtn').onclick = () => document.getElementById('addModal').style.display = 'none';
+document.getElementById('closeCartBtn').onclick = () => document.getElementById('cartModal').style.display = 'none';
+document.getElementById('closeFavBtn').onclick = () => document.getElementById('favModal').style.display = 'none';
+document.getElementById('resetHiddenBtn').onclick = () => { const u = getUserObj(); if (!u) return showToast(TR[curLang].needLogin); u.hidden = new Array(); render(); saveCloud(); showToast(TR[curLang].unhid); };
+document.getElementById('openCartBtn').onclick = () => {
+    const u = getUserObj(); if (!u) return showToast(TR[curLang].needLogin);
+    const t = TR[curLang]; const list = document.getElementById('cartList'); list.innerHTML = ''; let sumUAH = 0;
+    if (u.cart.length === 0) list.innerHTML = '<p>' + t.emptyCart + '</p>';
+    u.cart.forEach((id, idx) => {
+        const ad = ads.find(a => a.id === id);
+        if (ad) {
+            sumUAH += Number(ad.priceUAH);
+            const row = document.createElement('div'); row.className = 'list-item';
+            const sp = document.createElement('span'); sp.innerText = ad.title + ' — ' + fmt(ad.priceUAH);
+            const rm = document.createElement('button'); rm.className = 'btn-del'; rm.style.width = 'auto'; rm.innerText = t.rm;
+            rm.onclick = () => { u.cart.splice(idx, 1); saveCloud(); document.getElementById('openCartBtn').click(); };
+            row.append(sp, rm); list.appendChild(row);
+        }
+    });
+    document.getElementById('cartTotal').innerText = t.total + ': ' + fmt(sumUAH);
+    document.getElementById('cartModal').style.display = 'flex';
+};
+
+document.getElementById('cardNum').oninput = function(e) {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+};
+
+document.getElementById('cardExp').oninput = function(e) {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 3) v = v.substring(0, 2) + '/' + v.substring(2);
+    e.target.value = v;
+};
+
+document.getElementById('ordCountry').onchange = function(e) {
+    const isRu = e.target.value === 'RU';
+    document.getElementById('ruBlockAlert').style.display = isRu ? 'block' : 'none';
+    document.getElementById('deliveryFields').style.display = isRu ? 'none' : 'block';
+    document.getElementById('payOrderBtn').disabled = isRu;
+};
+
+document.getElementById('checkoutBtn').onclick = () => {
+    const u = getUserObj(); if (!u || u.cart.length === 0) return;
+    let sumUAH = 0;
+    u.cart.forEach(id => {
+        const ad = ads.find(a => a.id === id);
+        if (ad) sumUAH += Number(ad.priceUAH);
+    });
+    pendingOrderSumUAH = sumUAH;
+    document.getElementById('cartModal').style.display = 'none';
+    document.getElementById('ordCountry').value = 'UA';
+    document.getElementById('ruBlockAlert').style.display = 'none';
+    document.getElementById('deliveryFields').style.display = 'block';
+    document.getElementById('payOrderBtn').disabled = false;
+    document.getElementById('userBalText').innerText = fmt(u.balanceUAH);
+    document.getElementById('ordTotalSum').innerText = 'К оплате: ' + fmt(sumUAH);
+    document.getElementById('orderModal').style.display = 'flex';
+};
+
+document.getElementById('closeOrderBtn').onclick = () => document.getElementById('orderModal').style.display = 'none';
+
+document.getElementById('payOrderBtn').onclick = () => {
+    const u = getUserObj(); if (!u) return;
+    const country = document.getElementById('ordCountry').value;
+    const city = document.getElementById('ordCity').value.trim();
+    const post = document.getElementById('ordPost').value;
+    const dtype = document.getElementById('ordType').value;
+    const cNum = document.getElementById('cardNum').value.replace(/\s/g, '');
+    const cExp = document.getElementById('cardExp').value.trim();
+    const cCvv = document.getElementById('cardCvv').value.trim();
+
+    if (country === 'RU' || STOP_RU.some(w => city.toLowerCase().includes(w))) {
+        showToast('🚫 Доставка в РФ заблокирована!');
+        return;
+    }
+    if (!city) return showToast('⚠️ Укажите город и отделение почты!');
+    if (cNum.length < 16 || cExp.length < 5 || cCvv.length < 3) return showToast('⚠️ Введите 16 цифр карты, срок и CVV!');
+    if (u.balanceUAH < pendingOrderSumUAH) return showToast('❌ Недостаточно средств на балансе!');
+
+    u.balanceUAH -= pendingOrderSumUAH;
+    u.cart.forEach(id => {
+        const ad = ads.find(a => a.id === id);
+        if (ad && ad.author && users[ad.author]) {
+            if (typeof users[ad.author].balanceUAH !== 'number') users[ad.author].balanceUAH = 100000;
+            users[ad.author].balanceUAH += Number(ad.priceUAH);
+        }
+    });
+
+    ads = ads.filter(a => !u.cart.includes(a.id));
+    u.cart = new Array();
+
+    document.getElementById('orderModal').style.display = 'none';
+    document.getElementById('cardNum').value = '';
+    document.getElementById('cardExp').value = '';
+    document.getElementById('cardCvv').value = '';
+
+    render(); saveCloud();
+    showToast('✅ Оплачено! Отправка: ' + post + ' (' + city + ', ' + dtype + ')');
+};
+
+document.getElementById('openFavBtn').onclick = () => {
+    const u = getUserObj(); if (!u) return showToast(TR[curLang].needLogin);
+    const t = TR[curLang]; const list = document.getElementById('favList'); list.innerHTML = '';
+    if (u.favs.length === 0) list.innerHTML = '<p>' + t.emptyFav + '</p>';
+    u.favs.forEach(id => {
+        const ad = ads.find(a => a.id === id);
+        if (ad) {
+            const row = document.createElement('div'); row.className = 'list-item';
+            const sp = document.createElement('span'); sp.innerText = ad.title + ' — ' + fmt(ad.priceUAH);
+            const rm = document.createElement('button'); rm.className = 'btn-del'; rm.style.width = 'auto'; rm.innerText = t.rm;
+            rm.onclick = () => { u.favs = u.favs.filter(i => i !== id); render(); saveCloud(); document.getElementById('openFavBtn').click(); };
+            row.append(sp, rm); list.appendChild(row);
+        }
+    });
+    document.getElementById('favModal').style.display = 'flex';
+};
+
+document.querySelectorAll('.cat-btn[data-cat]').forEach(btn => {
+    btn.onclick = () => { curCat = btn.dataset.cat; document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); };
+});
+document.getElementById('logoBtn').onclick = () => document.querySelector('.cat-btn[data-cat="Все"]').click();
+
+loadCloud();
+</script>
